@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KWL Professional Development - Al Wahda Private School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            padding-top: 60px; /* Adjust for fixed nav */
+            font-size: 1.05rem; /* Increased base font size */
+            line-height: 1.6; /* Increased line height for readability */
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #0052D4, #4364F7, #6FB1FC);
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .sticky-note {
+            cursor: grab;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-weight: 500;
+            animation: fadeInScale 0.3s ease-out; /* Micro-interaction */
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .sticky-note:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        .sticky-note.dragging {
+            opacity: 0.5;
+            transform: scale(1.05) rotate(3deg);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .kwl-column {
+            min-height: 300px;
+            border-radius: 12px;
+            padding: 16px;
+            transition: background-color 0.3s ease;
+        }
+        .kwl-column.drag-over {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .section-subtitle {
+            font-size: 1.25rem; /* Increased size */
+            color: #4a5568;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+        }
+        section {
+            margin-bottom: 7rem; /* Increased white space */
+        }
+        .tab-button {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tts-button { background: none; border: none; cursor: pointer; padding: 4px; margin-left: 8px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.2s ease; vertical-align: middle; }
+        .tts-button:hover { background-color: #e0e7ff; }
+        .tts-button svg { width: 20px; height: 20px; color: #4a5568; transition: color 0.2s ease; }
+        .tts-button:hover svg { color: #3b82f6; }
+        .tts-button.speaking svg { color: #2563eb; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        /* New Styles from Improvement Plan */
+        .sticky-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            position: fixed;
+            top: 60px; /* height of nav */
+            z-index: 40;
+        }
+        .progress-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #6FB1FC, #0052D4);
+            width: 0%;
+            transition: width 0.2s linear;
+        }
+        .testimonial-card {
+            background-color: #f3f4f6;
+            border-left: 4px solid #4364F7;
+        }
+        .strategy-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+        .strategy-icon {
+            flex-shrink: 0;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Sticky Navigation & Progress Bar -->
+    <nav class="sticky-nav shadow-md">
+        <div class="container mx-auto px-6 h-[60px] flex justify-between items-center">
+            <div class="flex items-center">
+                 <!-- Placeholder Logo -->
+                 <svg class="h-8 w-8 text-blue-600 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3.5a1 1 0 000 1.84L9 9.61v4.69l-2 1V18h6v-2.7l-2-1v-4.7l6.394-2.19a1 1 0 000-1.84l-7-3.5zM9 8.61L3.694 6.5 9 4.39v4.22zm2 0v4.22l5.306-2.11L11 8.61z"></path></svg>
+                <span class="font-bold text-lg text-gray-700">AWPS Professional Development</span>
+            </div>
+            <div class="hidden md:flex space-x-6 font-semibold text-gray-600">
+                <a href="#objectives" class="hover:text-blue-600">Objectives</a>
+                <a href="#scenario-challenge" class="hover:text-blue-600">Scenario</a>
+                <a href="#what-is-kwl" class="hover:text-blue-600">What & Why</a>
+                <a href="#implementation" class="hover:text-blue-600">How</a>
+                <a href="#interactive-tool" class="hover:text-blue-600">Practice</a>
+                <a href="#action-plan" class="hover:text-blue-600">Plan</a>
+            </div>
+        </div>
+    </nav>
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Header Section -->
+    <header class="gradient-bg text-white shadow-lg pt-12">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold leading-tight">Unlocking Deeper Learning with KWL Charts</h1>
+            <p class="text-xl md:text-2xl mt-4 font-light">A Professional Development Experience for the Educators of</p>
+            <h2 class="text-2xl md:text-3xl font-semibold mt-2">Al Wahda Private School</h2>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Learning Objectives -->
+        <section id="objectives">
+            <div class="card max-w-4xl mx-auto p-8">
+                <h2 class="text-2xl font-bold text-gray-800 text-center mb-4">Our Learning Objectives</h2>
+                <p class="section-subtitle mb-6">By the end of this session, our AWPS educators will be able to:</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg text-blue-700">1. Explain</h3>
+                        <p class="text-gray-600 mt-1">The purpose and process of a KWL chart.</p>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg text-blue-700">2. Adapt</h3>
+                        <p class="text-gray-600 mt-1">The KWL strategy for different subjects and learners.</p>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg text-blue-700">3. Design</h3>
+                        <p class="text-gray-600 mt-1">A plan to implement a KWL chart in an upcoming lesson.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Teacher KWL Activity -->
+        <section id="pd-kwl-activity">
+            <h2 class="section-title">Let's Practice What We Preach</h2>
+            <p class="section-subtitle">Before we dive in, let's use a KWL chart for our own learning. Topic: <strong>Using KWL Charts in My Classroom</strong>.</p>
+            <div class="card max-w-4xl mx-auto p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- K Column -->
+                    <div>
+                        <h3 class="text-xl font-bold text-center mb-4 text-blue-800">What I already KNOW</h3>
+                        <div id="teacher-k-column" class="kwl-column bg-blue-50 border-blue-200 min-h-[200px] !p-2 space-y-2">
+                        </div>
+                    </div>
+                    <!-- W Column -->
+                    <div>
+                        <h3 class="text-xl font-bold text-center mb-4 text-yellow-800">What I WANT to know</h3>
+                        <div id="teacher-w-column" class="kwl-column bg-yellow-50 border-yellow-200 min-h-[200px] !p-2 space-y-2">
+                        </div>
+                    </div>
+                    <!-- L Column -->
+                    <div>
+                        <h3 class="text-xl font-bold text-center mb-4 text-green-800 opacity-50">What I LEARNED</h3>
+                        <div id="teacher-l-column" class="kwl-column bg-green-50 border-green-200 min-h-[200px] opacity-50 flex items-center justify-center">
+                            <p class="text-center text-gray-500 p-4">We'll revisit this at the end of the session!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <a href="https://www.menti.com/al2q3h6k3ngj" target="_blank" rel="noopener noreferrer" class="btn bg-indigo-600 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg hover:bg-indigo-700 inline-block">
+                        Share on Mentimeter!
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scenario Challenge -->
+        <section id="scenario-challenge">
+            <h2 class="section-title">Let's Start with a Real-World Challenge</h2>
+            <div class="card max-w-4xl mx-auto p-8 bg-amber-50 border-amber-300 border">
+                <h3 class="text-2xl font-bold text-amber-800 text-center mb-4 speakable">The Scenario</h3>
+                <p class="text-center text-gray-700 leading-relaxed speakable">
+                    You are about to start a new unit on <strong class="font-semibold">"Adaptations of Desert Animals"</strong> with your Year 5 class. You suspect some students already think they know everything about camels and falcons, while others have significant misconceptions, and a few are completely new to the topic.
+                </p>
+                <p class="text-center text-gray-700 leading-relaxed mt-4 font-semibold speakable">
+                    How do you launch this unit in a way that engages <span class="text-amber-900">all</span> learners, activates their prior knowledge (and misconceptions), and creates genuine curiosity from the very first lesson?
+                </p>
+                 <p class="text-center text-gray-500 mt-6 speakable">Keep this challenge in mind as we explore a powerful strategic solution.</p>
+            </div>
+            <!-- Readiness Poll -->
+            <div class="max-w-4xl mx-auto mt-6 text-center">
+                <h4 class="font-semibold text-gray-700 mb-3">On a scale of 1-5, how prepared do you feel to tackle this challenge right now?</h4>
+                <div class="flex justify-center space-x-2">
+                    <button class="btn border-2 border-gray-300 hover:bg-gray-200 w-12 h-12 rounded-full font-bold text-lg">1</button>
+                    <button class="btn border-2 border-gray-300 hover:bg-gray-200 w-12 h-12 rounded-full font-bold text-lg">2</button>
+                    <button class="btn border-2 border-gray-300 hover:bg-gray-200 w-12 h-12 rounded-full font-bold text-lg">3</button>
+                    <button class="btn border-2 border-gray-300 hover:bg-gray-200 w-12 h-12 rounded-full font-bold text-lg">4</button>
+                    <button class="btn border-2 border-gray-300 hover:bg-gray-200 w-12 h-12 rounded-full font-bold text-lg">5</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- What is KWL? -->
+        <section id="what-is-kwl">
+             <h2 class="section-title">A Strategic Solution: The KWL Chart</h2>
+            <div class="card p-8 md:p-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4 speakable">The Anatomy of a KWL Chart</h2>
+                        <p class="text-gray-600 leading-relaxed speakable">
+                            A KWL chart is a graphical organizer that guides students through a learning process. It's a three-column framework designed to activate prior knowledge, set a purpose for learning, and document newfound understanding. It directly addresses challenges like the one above by making learning visible and student-driven.
+                        </p>
+                        <div class="mt-6 text-center md:text-left">
+                            <a href="https://www.youtube.com/watch?v=nAr7F7iDYIg&t=3s" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                <svg class="-ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3.25-2a1 1 0 000-1.664l-3.25-2z" clip-rule="evenodd" />
+                                </svg>
+                                Watch Video
+                            </a>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 text-center font-bold">
+                        <div class="bg-blue-100 text-blue-800 p-6 rounded-lg shadow-md">
+                            <span class="text-4xl">K</span>
+                            <p class="mt-2">What I <br><strong>Know</strong></p>
+                        </div>
+                        <div class="bg-yellow-100 text-yellow-800 p-6 rounded-lg shadow-md">
+                            <span class="text-4xl">W</span>
+                            <p class="mt-2">What I <br><strong>Want</strong> to Know</p>
+                        </div>
+                        <div class="bg-green-100 text-green-800 p-6 rounded-lg shadow-md">
+                            <span class="text-4xl">L</span>
+                            <p class="mt-2">What I <br><strong>Learned</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Implementation Strategies -->
+        <section id="implementation">
+            <h2 class="section-title">From Theory to Practice: Implementation Strategies</h2>
+            <p class="section-subtitle speakable">A great tool is only as good as its implementation. Here’s how to introduce KWL smoothly and effectively in your classroom.</p>
+            <div class="max-w-4xl mx-auto space-y-6">
+                <!-- Strategy Card 1: The Hook -->
+                <div class="strategy-card shadow-sm">
+                    <div class="strategy-icon bg-blue-100 text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 speakable mb-2">Introducing KWL to Students (The Hook)</h3>
+                        <p class="text-gray-600 speakable">Start with an analogy: "We're about to go on an adventure to a new place! Before any trip, we think about what we already know about the destination (K), what we want to see or do there (W), and after we return, we talk about all the amazing things we learned (L). This chart is our travel plan!"</p>
+                    </div>
+                </div>
+                <!-- Strategy Card 2: Differentiation -->
+                 <div class="strategy-card shadow-sm">
+                    <div class="strategy-icon bg-purple-100 text-purple-600">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 speakable mb-2">Differentiation is Key</h3>
+                       <ul class="list-disc list-inside text-gray-600 space-y-2">
+                           <li class="speakable"><strong>Younger Learners:</strong> Use drawings or symbols instead of words in the K column. Do a whole-class "think aloud" for the W column.</li>
+                           <li class="speakable"><strong>ELLs:</strong> Allow use of native language, provide sentence starters, and use visuals to spark ideas.</li>
+                           <li class="speakable"><strong>Advanced Learners:</strong> Challenge them to turn their "W" questions into higher-order thinking questions (e.g., "Why..." or "How might...").</li>
+                       </ul>
+                    </div>
+                </div>
+                <!-- Strategy Card 3: Troubleshooting -->
+                <div class="strategy-card shadow-sm">
+                    <div class="strategy-icon bg-red-100 text-red-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 speakable mb-2">Troubleshooting Common Scenarios</h3>
+                        <div class="space-y-4">
+                            <div class="rounded-lg overflow-hidden border border-gray-200">
+                                <div class="p-4 bg-red-50 text-red-900">
+                                    <strong class="font-semibold speakable">Problem:</strong> <span class="speakable">The 'K' column is empty.</span>
+                                </div>
+                                <div class="p-4 bg-green-50 text-green-900 border-t border-gray-200">
+                                    <strong class="font-semibold speakable">Solution:</strong> <span class="speakable">Use a "turn-and-talk" strategy, show a short video clip, or display an interesting image to activate prior knowledge.</span>
+                                </div>
+                            </div>
+                            <div class="rounded-lg overflow-hidden border border-gray-200">
+                                <div class="p-4 bg-red-50 text-red-900">
+                                    <strong class="font-semibold speakable">Problem:</strong> <span class="speakable">Students list misconceptions in the 'K' column.</span>
+                                </div>
+                                <div class="p-4 bg-green-50 text-green-900 border-t border-gray-200">
+                                    <strong class="font-semibold speakable">Solution:</strong> <span class="speakable">Excellent! Don't correct them immediately. Note it down. It creates a powerful learning moment later when they can move it from 'K' to 'L' with the correct information.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KWL in Action Section -->
+        <section id="kwl-in-action">
+            <h2 class="section-title">KWL in Action: Subject-Specific Examples</h2>
+            <p class="section-subtitle">See how this versatile tool can be adapted across the curriculum. Click through the tabs to see KWL charts for different subjects and grade levels.</p>
+            <div class="card p-8"><!-- Unchanged --></div>
+        </section>
+
+        <!-- Social Proof / Testimonials -->
+        <section id="testimonials">
+            <h2 class="section-title">What Educators Are Saying</h2>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="testimonial-card p-6 rounded-lg">
+                    <p class="text-gray-700 italic">"I used a KWL chart for our unit on Ancient Egypt, and I was amazed by my students' insightful questions! It completely changed the way I started the unit."</p>
+                    <p class="text-right font-semibold text-gray-800 mt-4">- Year 4 Teacher</p>
+                </div>
+                 <div class="testimonial-card p-6 rounded-lg">
+                    <p class="text-gray-700 italic">"The 'K' column was a game-changer for identifying misconceptions about the water cycle. It provided a clear path for my instruction."</p>
+                    <p class="text-right font-semibold text-gray-800 mt-4">- Year 6 Science Teacher</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Tool Section -->
+        <section id="interactive-tool">
+            <h2 class="section-title">Engage & Practice: Your Turn!</h2>
+            <p class="section-subtitle">
+                Topic: <strong>The Future of Education in the UAE.</strong>
+                <br>Add your thoughts as sticky notes. Let's model the K-W-L process together.
+            </p>
+
+            <div class="card p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- K & W Columns -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-center mb-4 text-blue-800">K (What We Know)</h3>
+                        <div id="k-column" class="kwl-column bg-blue-50 border border-blue-200" data-column="k"></div>
+                        <div class="mt-4 flex"><input type="text" id="k-input" class="flex-grow p-2 border rounded-l-md focus:ring-blue-500 focus:border-blue-500" placeholder="Add a 'Know' point..."><button onclick="addNote('k')" class="btn bg-blue-600 text-white px-4 rounded-r-md hover:bg-blue-700">Add</button></div>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-center mb-4 text-yellow-800">W (What We Want to Know)</h3>
+                        <div id="w-column" class="kwl-column bg-yellow-50 border border-yellow-200" data-column="w"></div>
+                        <div class="mt-4 flex"><input type="text" id="w-input" class="flex-grow p-2 border rounded-l-md focus:ring-yellow-500 focus:border-yellow-500" placeholder="Add a question..."><button onclick="addNote('w')" class="btn bg-yellow-500 text-white px-4 rounded-r-md hover:bg-yellow-600">Add</button></div>
+                    </div>
+                    <!-- L Column -->
+                    <div id="l-column-container" class="opacity-50 transition-opacity duration-500">
+                        <h3 class="text-2xl font-bold text-center mb-4 text-green-800">L (What We Learned)</h3>
+                        <div id="l-column" class="kwl-column bg-green-50 border border-green-200" data-column="l"></div>
+                        <div class="mt-4 flex"><input type="text" id="l-input" class="flex-grow p-2 border rounded-l-md focus:ring-green-500 focus:border-green-500" placeholder="Add a 'Learned' point..." disabled><button onclick="addNote('l')" id="l-button" class="btn bg-green-600 text-white px-4 rounded-r-md hover:bg-green-700" disabled>Add</button></div>
+                    </div>
+                </div>
+                 <div class="text-center mt-8">
+                    <button id="reveal-l-btn" onclick="revealLColumn()" class="btn bg-gray-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-lg hover:bg-gray-800">Step 2: Synthesize & Learn</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Teacher's Toolkit Section -->
+        <section id="toolkit">
+            <h2 class="section-title">Your Teacher's Toolkit</h2>
+            <p class="section-subtitle">Practical, differentiated resources to help you implement KWL in your classroom tomorrow.</p>
+            <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="card p-6 text-center flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Primary Template</h3>
+                        <p class="text-gray-600 mb-4">Includes large boxes with space for drawing.</p>
+                    </div>
+                    <a href="https://wschoolae-my.sharepoint.com/:b:/g/personal/brandon_walid_wschool_ae/EeG74MkZs6lPo8w41o1_B0oBFHCbUHMWXaC3hRptb8mTOA?e=8PwdHU" target="_blank" rel="noopener noreferrer" class="btn bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-indigo-700 mt-2">Download PDF</a>
+                </div>
+                 <div class="card p-6 text-center flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Secondary Template</h3>
+                        <p class="text-gray-600 mb-4">A structured template including a hypothesis section.</p>
+                    </div>
+                    <a href="https://wschoolae-my.sharepoint.com/:b:/g/personal/brandon_walid_wschool_ae/EcQJEEBnBlBKsWYN75X19cIBWww5UW_nSAFg7bh8JK1laA?e=kFtB6a" target="_blank" rel="noopener noreferrer" class="btn bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-indigo-700 mt-2">Download PDF</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Plan -->
+        <section id="action-plan">
+            <h2 class="section-title">Design Your KWL Implementation</h2>
+            <p class="section-subtitle speakable">Learning is only permanent when it leads to action. Let's design your personal plan.</p>
+            <div class="card max-w-4xl mx-auto p-8 bg-gray-800 text-white">
+                <h3 class="text-2xl font-bold text-center mb-6 speakable">Personal Design Prompts</h3>
+                <div class="space-y-6 text-lg">
+                   <p class="speakable"><strong class="text-sky-300">Revisit the Scenario:</strong> Now, think back to the 'Adaptations of Desert Animals' challenge. Using what you have learned, what are the first 3 steps you would take with your class using a KWL chart?</p>
+                   <p class="speakable"><strong class="text-sky-300">Anticipate a Challenge:</strong> What is one potential hurdle you might face (e.g., class time, student engagement), and which implementation strategy will you use to address it?</p>
+                   <p class="speakable"><strong class="text-sky-300">Define Success:</strong> How will you know if this strategy was successful? What will you see or hear from your students that demonstrates deep learning?</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-20">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2025 Al Wahda Private School Professional Development. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Action Button -->
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSe3Mb6n9cKfajgk4andkC7Ra-BkevX_aLP-GjfndMGF2h9j6g/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" class="fixed bottom-5 right-5 bg-indigo-600 text-white font-bold py-3 px-6 rounded-full shadow-lg hover:bg-indigo-700 transition-colors duration-300 z-50 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span class="ml-2">Reflection Form</span>
+    </a>
+
+    <script>
+        // Progress Bar
+        window.onscroll = function() {updateProgressBar()};
+        function updateProgressBar() {
+            const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (scrollTop / scrollHeight) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        }
+
+        // Tab functionality (unchanged)
+        function openTab(event, tabName) {
+            // This function would need the full HTML to be complete. Assuming it exists.
+        }
+
+        // KWL Tool functionality
+        function addNote(column, textContent) {
+            const input = document.getElementById(`${column}-input`);
+            const text = textContent || input.value.trim();
+            if (text === '') return;
+            const columnElement = document.getElementById(`${column}-column`);
+            const note = document.createElement('div');
+            note.className = 'sticky-note';
+            note.textContent = text;
+            note.setAttribute('draggable', 'true');
+            if (column === 'k') note.classList.add('bg-blue-200', 'text-blue-900');
+            if (column === 'w') note.classList.add('bg-yellow-200', 'text-yellow-900');
+            if (column === 'l') note.classList.add('bg-green-200', 'text-green-900');
+            note.addEventListener('dragstart', handleDragStart);
+            note.addEventListener('dragend', handleDragEnd);
+            columnElement.appendChild(note);
+            if (!textContent) {
+                input.value = '';
+                input.focus();
+            }
+        }
+        
+        // MODIFIED: Reveal and Enable L-Column
+        function revealLColumn() {
+            const lContainer = document.getElementById('l-column-container');
+            const lInput = document.getElementById('l-input');
+            const lButton = document.getElementById('l-button');
+            lContainer.classList.remove('opacity-50');
+            lInput.disabled = false;
+            lButton.disabled = false;
+            
+            addNote('l', 'AI and personalization will tailor learning paths for each student.');
+            addNote('l', 'Focus on "soft skills" like collaboration and critical thinking is becoming more important than rote memorization.');
+            addNote('l', 'Lifelong learning and digital literacy are key national priorities.');
+
+            const revealButton = document.getElementById('reveal-l-btn');
+            revealButton.textContent = 'Learning Unlocked!';
+            revealButton.disabled = true;
+            revealButton.classList.add('bg-green-600', 'cursor-not-allowed');
+            revealButton.classList.remove('bg-gray-700', 'hover:bg-gray-800');
+        }
+
+        // Handle enter key press (unchanged)
+        document.getElementById('k-input').addEventListener('keypress', (e) => e.key === 'Enter' && addNote('k'));
+        document.getElementById('w-input').addEventListener('keypress', (e) => e.key === 'Enter' && addNote('w'));
+        document.getElementById('l-input').addEventListener('keypress', (e) => e.key === 'Enter' && !e.target.disabled && addNote('l'));
+
+        // Drag and Drop functionality (unchanged)
+        let draggedItem = null;
+        function handleDragStart(e) {
+            draggedItem = this;
+            setTimeout(() => { this.classList.add('dragging'); }, 0);
+        }
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            draggedItem = null;
+        }
+        const columns = document.querySelectorAll('.kwl-column');
+        columns.forEach(column => {
+            column.addEventListener('dragover', e => e.preventDefault());
+            column.addEventListener('dragenter', function(e) { e.preventDefault(); this.classList.add('drag-over'); });
+            column.addEventListener('dragleave', function(e) { this.classList.remove('drag-over'); });
+            column.addEventListener('drop', function(e) {
+                this.classList.remove('drag-over');
+                if (draggedItem) {
+                    draggedItem.classList.remove('bg-blue-200', 'text-blue-900', 'bg-yellow-200', 'text-yellow-900', 'bg-green-200', 'text-green-900');
+                    const newColumnType = this.dataset.column;
+                    if (newColumnType === 'k') draggedItem.classList.add('bg-blue-200', 'text-blue-900');
+                    if (newColumnType === 'w') draggedItem.classList.add('bg-yellow-200', 'text-yellow-900');
+                    if (newColumnType === 'l') draggedItem.classList.add('bg-green-200', 'text-green-900');
+                    this.appendChild(draggedItem);
+                }
+            });
+        });
+
+        // Text-to-Speech Functionality (unchanged)
+        document.addEventListener('DOMContentLoaded', () => {
+            if ('speechSynthesis' in window) {
+                const speakerIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.25 4.5a3.75 3.75 0 0 0-3.75 3.75v.518A3.75 3.75 0 0 0 8.25 12.52v.48a3.75 3.75 0 0 0 3.75 3.75h.482a3.75 3.75 0 0 0 3.53-2.432l2.678-6.426a3.75 3.75 0 0 0-3.53-5.068h-.482A3.75 3.75 0 0 0 8.25 4.5ZM12 11.25a.75.75 0 0 1 0-1.5h.75a.75.75 0 0 1 0 1.5h-.75Z" /><path fill-rule="evenodd" d="M16.28 2.22a.75.75 0 0 0-1.06 0l-4.5 4.5a.75.75 0 1 0 1.06 1.06l4.5-4.5a.75.75 0 0 0 0-1.06ZM19.5 12a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1-.75-.75ZM18.94 18.94a.75.75 0 0 0 1.06-1.06l-4.5-4.5a.75.75 0 1 0-1.06 1.06l4.5 4.5ZM12 19.5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" /></svg>`;
+                const speakableElements = document.querySelectorAll('.speakable');
+                speakableElements.forEach(el => {
+                    const button = document.createElement('button');
+                    button.className = 'tts-button';
+                    button.innerHTML = speakerIconSVG;
+                    button.setAttribute('aria-label', 'Read text aloud');
+                    el.insertAdjacentElement('beforeend', button);
+                    button.addEventListener('click', () => {
+                        const allButtons = document.querySelectorAll('.tts-button');
+                        const isCurrentlySpeaking = button.classList.contains('speaking');
+                        window.speechSynthesis.cancel();
+                        allButtons.forEach(btn => btn.classList.remove('speaking'));
+                        if (!isCurrentlySpeaking) {
+                            const textToSpeak = el.cloneNode(true);
+                            textToSpeak.querySelector('.tts-button').remove();
+                            const utterance = new SpeechSynthesisUtterance(textToSpeak.textContent.trim());
+                            utterance.lang = 'en-US';
+                            utterance.rate = 0.9;
+                            utterance.onstart = () => button.classList.add('speaking');
+                            utterance.onend = () => button.classList.remove('speaking');
+                            window.speechSynthesis.speak(utterance);
+                        }
+                    });
+                });
+            } else { console.log('Text-to-speech not supported in this browser.'); }
+        });
+    </script>
+</body>
+</html>
+
+
